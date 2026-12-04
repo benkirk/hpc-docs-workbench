@@ -86,6 +86,19 @@ class Anchors(unittest.TestCase):
         self.assertEqual([h["message"] for h in hits], ["#my-id not found in docs/a.md"])
 
 
+class Resolved(unittest.TestCase):
+    def test_fixing_a_broken_anchor_is_reported_as_resolved(self):
+        repo = DocsRepo({"docs/a.md": "## Real\n", "docs/b.md": "[x](a.md#gone)\n"})
+        try:
+            repo.commit({"docs/b.md": "[x](a.md#real)\n"})
+            r = subprocess.run([sys.executable, SCRIPT, "--repo", str(repo.path), "--changed",
+                                "--only", "anchors", "--new-only", "--fail"], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0)
+            self.assertIn("resolved: docs/b.md:1: [anchors] #gone not found in docs/a.md", r.stderr)
+        finally:
+            repo.cleanup()
+
+
 class Removed(unittest.TestCase):
     def test_removed_heading_and_host_still_referenced(self):
         repo = DocsRepo({

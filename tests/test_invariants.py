@@ -48,5 +48,24 @@ class Invariants(unittest.TestCase):
         self.assertEqual(set(gained), {"code"})
 
 
+class Cli(unittest.TestCase):
+    def test_unlinked_rename_passes_but_linked_rename_fails(self):
+        import subprocess, sys
+        from helpers import DocsRepo, WB_ROOT
+        repo = DocsRepo({"docs/a.md": "## Old one\n## Linked\n", "docs/b.md": "[x](a.md#linked)\n"})
+        script = [sys.executable, str(WB_ROOT / "scripts" / "invariants.py"), "--repo", str(repo.path)]
+        try:
+            repo.write({"docs/a.md": "## New one\n## Linked\n"})
+            r = subprocess.run(script, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("renamed anchors #old-one (no page links to it)", r.stdout)
+            repo.write({"docs/a.md": "## New one\n## Relinked\n"})
+            r = subprocess.run(script, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("LOST   anchors  #linked, linked from: docs/b.md:1", r.stdout)
+        finally:
+            repo.cleanup()
+
+
 if __name__ == "__main__":
     unittest.main()

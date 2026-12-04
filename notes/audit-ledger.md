@@ -25,7 +25,7 @@ doc-review / docs-audit / propagate skills.
 
 | # | Finding | Where | Disposition |
 |---|---|---|---|
-| A1 | 3 links to `conda.md#the-ncar-python-library`, broken by #395 (the heading moved to `npl.md`) | `derecho/index.md:92`, `casper/index.md:102`, `jupyterhub/index.md:84` | open |
+| A1 | 3 links to `conda.md#the-ncar-python-library`, broken by #395 (the heading moved to `npl.md`) | `derecho/index.md:92`, `casper/index.md:102`, `jupyterhub/index.md:84` | branch `fix-npl-anchors` (local, awaiting go-ahead) |
 | A2 | Same-page anchor `#using-github-actions-mpijob`; the heading reads "Using GitHub Actions with MPIJob" (#399) | `cirrus/guides/13-mpi/mpi.md:15` | fixed upstream in 1b1d8f4 |
 | A3 | NPL "includes Python 3.10" and the `npl-2022b` example, carried over in #395; current NPL is 2025b with Python 3.12 | `conda.md:17`, `npl.md:14,22` | open |
 | A4 | LLM endpoint given as `qwen.k8s.ucar.edu` and `llm.k8s.ucar.edu` on one page (#399) | `cirrus/guides/14-llm/llm.md:46,106` vs `:75,114,126,141` | open: confirm which is current |
@@ -36,6 +36,8 @@ doc-review / docs-audit / propagate skills.
 | A9 | Module versions absent from the generated lists: `cce/14.0.3`, `nvhpc/22.5` `cuda/11.4` `openmpi/4.1.4`, and the lists are 19 months old | `compiling-code-on-derecho/index.md:360`, `casper-job-script-examples-content.md:301`, `*-modules-list.md` | open: regenerate the lists first |
 | A10 | `docs/contributing.md` duplicates `docs/contributing/index.md` and blocks a Zensical build | `docs/contributing.md` | open |
 | A11 | 6 pages that no page links to and the nav omits | see `make audit`, inbound | open: link or retire each |
+| A13 | "See also Logging In … which discusses compression": the Getting started "Logging in" section has nothing on compression (`ssh -C`) | `getting-started/connecting-to-systems.md:20` | open |
+| A14 | "if your Casper username is the same" under a Derecho/Casper tabbed example; applies to both systems | `getting-started/index.md:59` | open |
 | A12 | New CIRRUS pages (S3, FaaS GitOps, MPI, LLM) are not linked from the CIRRUS intro's guide list | `cirrus/guides/01-intro/index.md` | open |
 
 ### Needs an authority (issue candidates)
@@ -49,6 +51,12 @@ doc-review / docs-audit / propagate skills.
 | Q5 | Jobs using both CPUs and GPUs: one allocation type, or both charged? | `pbs/charging.md:82` vs `getting-started/managing-your-allocation.md:77` | open |
 | Q6 | Casper node and memory inventory (GPU and large-memory node counts, usable memory per node type) | `pbs/checking-memory-use/index.md:40-75` vs `casper/index.md`, `casper/casper-node-types.md:58,60` | open |
 | Q7 | Work-space retention after account closure | `glade/index.md:170-175` vs `getting-started/data-retention-policies.md:35-42` | open |
+
+### Style (de-slop)
+
+| # | Page | Disposition |
+|---|---|---|
+| S1 | `getting-started/index.md`: marketing tone, em dashes, cheerleading, unnumbered procedure (worst page in the voice survey) | branch `style-getting-started` (local, awaiting go-ahead) |
 
 ### Structural
 

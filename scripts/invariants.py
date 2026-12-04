@@ -14,7 +14,9 @@ reports what was lost or gained in:
 Wording may change freely; these may not, unless the rewrite meant to.
 Usage:
   invariants.py [--repo DIR] [--base REF] [FILE...]   (default: changed pages)
-Exit 1 when anything was lost; gains are listed but do not fail.
+Exit 1 when anything was lost; gains are listed but do not fail. A lost
+heading anchor that no page links to is reported as renamed and does not
+fail (an external bookmark to it would break; mention renames in the PR).
 """
 import argparse
 import re
@@ -62,6 +64,7 @@ def facts(text):
         for m in MACRO.finditer(bare):
             got["macros"][re.sub(r"\s+", "", m.group(0))] += 1
         prose = MACRO.sub(" ", LINK.sub(" ", URL.sub(" ", bare)))
+        prose = re.sub(r"^\s*\d+[.)]\s", " ", prose)  # ordered-list markers are not facts
         prose = re.sub(r"<[^>]+>", " ", prose)
         for m in NUMBER.finditer(prose):
             unit = (m.group(2) or "").lower()
@@ -107,9 +110,19 @@ def main():
             print(f"{rel}: facts unchanged")
             continue
         print(f"{rel}:")
+        page = Path(rel).name
         for k, c in lost.items():
-            bad += 1
             for item, n in c.items():
+                if k == "anchors":
+                    refs = git(repo, "grep", "-n", "-F", f"#{item}", "--", "docs").stdout.splitlines()
+                    refs = [r for r in refs if page in r or r.startswith(rel + ":")]
+                    if not refs:
+                        print(f"  renamed {k:7s} #{item} (no page links to it)")
+                        continue
+                    print(f"  LOST   {k:8s} #{item}, linked from: {', '.join(r.split(':')[0] + ':' + r.split(':')[1] for r in refs)}")
+                    bad += 1
+                    continue
+                bad += 1
                 print(f"  LOST   {k:8s} {item}" + (f"  (x{n})" if n > 1 else ""))
         for k, c in gained.items():
             for item, n in c.items():

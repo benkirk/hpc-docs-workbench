@@ -514,7 +514,16 @@ def main():
         for d in wanted:
             if d != "removed":
                 globals()[f"det_{d}"](base_c, None, base_c.pages, base_hits)
-        known = {(h["file"], h["detector"], h["message"]) for h in base_hits}
+        known = {(h["file"], h["detector"], h["message"]): h for h in base_hits}
+        # Whole-tree leads on the branch, to tell which base leads it resolved.
+        now = Hits()
+        for d in wanted:
+            if d != "removed":
+                globals()[f"det_{d}"](c, None, c.pages, now)
+        current = {(h["file"], h["detector"], h["message"]) for h in now}
+        for key in sorted(set(known) - current):
+            h = known[key]
+            print(f"resolved: {h['file']}:{h['line']}: [{h['detector']}] {h['message']}", file=sys.stderr)
         hits = Hits(h for h in hits if (h["file"], h["detector"], h["message"]) not in known)
 
     if a.json:
