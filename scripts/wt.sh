@@ -30,13 +30,35 @@ case "${cmd}" in
         ;;
     rm)
         [ -n "$b" ] || die "usage: wt.sh rm <branch>"
-        git -C "${DOCS_CLONE}" worktree remove "${WT_ROOT}/${b}"
-        rm -rf "${BUILD_ROOT:?}/${b}"
-        if git -C "${DOCS_CLONE}" branch -d "${b}" 2>/dev/null; then
-            note "deleted merged local branch ${b}"
-        else
-            note "kept local branch ${b} (not merged into its upstream or HEAD; 'git -C hpc-docs branch -D ${b}' to drop it)"
+        wt="${WT_ROOT}/${b}"
+        if [ -e "${wt}/.git" ]; then
+            # git refuses to remove a worktree holding a submodule (themes/)
+            # without --force, so check for local work ourselves first.
+            dirty="$(git -C "${wt}" status --porcelain --ignore-submodules=dirty)"
+            [ -z "${dirty}" ] || die "worktrees/${b} has uncommitted changes:
+${dirty}"
+            git -C "${DOCS_CLONE}" worktree remove --force "${wt}"
         fi
+        rm -rf "${BUILD_ROOT:?}/${b}"
+        # Upstream squash-merges, so 'branch -d' rarely sees the branch as
+        # merged: also accept a merged PR whose head was this branch at this commit.
+        head="$(git -C "${DOCS_CLONE}" rev-parse --verify --quiet "refs/heads/${b}" || true)"
+        merged_pr=""
+        if [ -n "${head}" ] && command -v gh >/dev/null; then
+            merged_pr="$(gh pr list --repo NCAR/HPC-Docs --state merged --head "${b}" \
+                --json number,headRefOid --jq ".[] | select(.headRefOid == \"${head}\") | .number" 2>/dev/null | head -1)"
+        fi
+        if [ -z "${head}" ]; then
+            :
+        elif git -C "${DOCS_CLONE}" branch -d "${b}" >/dev/null 2>&1; then
+            note "deleted merged local branch ${b}"
+        elif [ -n "${merged_pr}" ]; then
+            git -C "${DOCS_CLONE}" branch -D "${b}" >/dev/null
+            note "deleted local branch ${b} (squash-merged as #${merged_pr})"
+        else
+            note "kept local branch ${b} (no merged PR at its tip; 'git -C hpc-docs branch -D ${b}' to drop it)"
+        fi
+        git -C "${DOCS_CLONE}" fetch --quiet --prune origin || true
         ;;
     *) die "unknown command '${cmd}' (new|list|rm)" ;;
 esac
