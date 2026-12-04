@@ -8,8 +8,9 @@ D     ?=
 PR    ?=
 FMT   ?= html
 P     ?=
+AREA  ?=
 
-.PHONY: help bootstrap conda-env sync new list rm serve check shot preview canary \
+.PHONY: help bootstrap conda-env sync new list rm serve check shot sweep audit review preview canary \
         deck-new deck deck-qa deck-embed lint
 
 help:            ## list targets
@@ -35,6 +36,12 @@ check:           ## [B=] build --strict, nav, American spelling, codespell, whit
 	@$(S)/check.sh "$(B)"
 shot:            ## [B=] P=<page path>: screenshot a page of the last check's build
 	@$(S)/screenshot.sh "$(or $(B),main)" "$(P)"
+sweep:           ## [B=] consistency leads for what a branch changes (whole tree with B empty)
+	@$(S)/sweep.sh "$(B)"
+audit:           ## [AREA=pbs|casper|...] whole-tree consistency report -> build/audit/report.md
+	@$(S)/audit.sh "$(AREA)"
+review:          ## PR=<n>: brief for reviewing a PR (worktree review-<n>, collisions, sweep)
+	@$(S)/pr_brief.sh "$(PR)"
 preview:         ## PR=<n>: RTD preview build state and URL (WAIT=1 to poll)
 	@$(S)/rtd-preview.sh "$(PR)" $(if $(WAIT),--wait)
 canary:          ## strict build of upstream main as RTD would

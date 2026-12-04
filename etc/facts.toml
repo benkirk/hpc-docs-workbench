@@ -1,0 +1,112 @@
+# Fact registry: values the docs state on more than one page.
+# scripts/sweep.py `facts` finds every statement of each fact (named group `v`
+# in a pattern) and reports disagreements. While `status` is "unconfirmed",
+# it reports only pages that disagree with each other; once Ben confirms the
+# value with its source of truth, it reports every statement that differs.
+# Values compare numerically when both parse ("five" = 5, "2,488" = 2488).
+# Seeded from the 2026-12-04 audit pilot.
+
+[[fact]]
+id = "preempt-charge-factor"
+value = "0.2"
+status = "unconfirmed"
+source = "docs/pbs/charging.md"
+note = "charging.md and preemption.md say 0.2; the priority table in system-usage-policies.md says 0."
+patterns = [
+  '(?i)queue factor of (?:only )?(?P<v>\d+(?:\.\d+)?)',
+  '(?i)^\|\s*\*?preempt\*?\s*\|\s*(?P<v>\d+(?:\.\d+)?)\s*\|\s*Automatically applied',
+  '(?i)^\|\s*\*?preempt\*?\s*\|\s*\d+\s*\|\s*(?P<v>\d+(?:\.\d+)?)\s*\|',
+]
+
+[[fact]]
+id = "preempt-grace-minutes"
+value = "10"
+status = "unconfirmed"
+source = "docs/pbs/preemption.md"
+note = "Time between SIGTERM and SIGKILL for a preempted job: preemption.md says 10 minutes, the use-policies pages five."
+patterns = [
+  '(?i)\b(?P<v>\d+|five|ten)[- ]minute window',
+  '(?i)\bwaits? (?P<v>\d+|five|ten) minutes',
+  '(?i)guaranteed at least (?P<v>\d+|five|ten) minutes',
+]
+
+[[fact]]
+id = "derecho-scratch-file-quota-millions"
+value = "10"
+status = "unconfirmed"
+source = "docs/storage-systems/glade/index.md"
+note = "Scratch file-count limit: the GLADE table says 10M; moving-from-cheyenne says 12 Million."
+paths = ["docs/storage-systems/glade/**", "docs/compute-systems/**", "docs/getting-started/**"]
+patterns = [
+  '(?i)\b(?P<v>\d+) ?Million (?:files|on a users)',
+  '(?i)\d+ ?TB ?/ ?(?P<v>\d+) ?M\b',
+]
+
+[[fact]]
+id = "derecho-scratch-space-tb"
+value = "30"
+status = "unconfirmed"
+source = "docs/storage-systems/glade/index.md"
+patterns = [
+  '(?i)\b(?P<v>\d+) ?TB ?/ ?\d+ ?M\b',
+  '(?i)\b(?P<v>\d+) ?TB data ?/',
+]
+
+[[fact]]
+id = "scratch-purge-days"
+value = "180"
+status = "unconfirmed"
+source = "docs/storage-systems/glade/index.md"
+patterns = [
+  '(?i)PURGED</strong></font><br>\s*(?P<v>\d+) days',
+  '(?i)purged? (?:after|every) (?P<v>\d+) days',
+  '(?i)\b(?P<v>\d+)-day purge',
+]
+
+[[fact]]
+id = "derecho-cpu-nodes"
+value = "2488"
+status = "unconfirmed"
+source = "docs/compute-systems/derecho/index.md"
+paths = ["docs/compute-systems/derecho/**", "docs/pbs/**", "docs/getting-started/**"]
+patterns = [
+  '\b(?P<v>\d,?\d{3}) (?:CPU |compute )?nodes',
+]
+
+[[fact]]
+id = "derecho-gpu-nodes"
+value = "82"
+status = "unconfirmed"
+source = "docs/compute-systems/derecho/index.md"
+paths = ["docs/compute-systems/derecho/**", "docs/pbs/**", "docs/getting-started/**"]
+patterns = [
+  '\b(?P<v>\d+) (?:GPU nodes|nodes with four NVIDIA A100)',
+]
+
+[[fact]]
+id = "derecho-cores-per-node"
+value = "128"
+status = "unconfirmed"
+source = "docs/compute-systems/derecho/index.md"
+paths = ["docs/compute-systems/derecho/**"]
+patterns = [
+  '\b(?P<v>\d+) (?:AMD Milan )?cores per node',
+]
+
+[[fact]]
+id = "account-closed-days-after-last-project"
+value = "90"
+status = "unconfirmed"
+source = "docs/storage-systems/glade/index.md"
+patterns = [
+  '(?i)accounts are closed (?P<v>\d+) days after',
+]
+
+[[fact]]
+id = "project-space-removed-days-after-expiration"
+value = "90"
+status = "unconfirmed"
+source = "docs/storage-systems/glade/index.md"
+patterns = [
+  '(?i)\b(?P<v>\d+) days after project expiration',
+]

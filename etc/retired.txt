@@ -1,0 +1,14 @@
+# Retired systems and paths: scripts/sweep.py `retired` flags these outside
+# the allowed history pages. One Python regex per line; `allow: <glob>` lines
+# exempt pages (docs-relative globs).
+/glade/scratch/
+/glade/p/
+cheyenne\.ucar\.edu
+cheyenne\d*\.hpc\.ucar\.edu
+\bchadmin\d*\b
+\bchlogin\d*\b
+module load ncarenv/1\.
+
+allow: docs/compute-systems/derecho/moving-from-cheyenne.md
+allow: docs/environment-and-software/benchmarks/*
+allow: docs/getting-started/acknowledging-ncar-and-cisl.md

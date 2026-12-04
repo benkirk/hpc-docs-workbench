@@ -42,6 +42,30 @@ Other people's forks: `FORK_URL=... make bootstrap`. To skip the fork remote:
 | codespell on changed files | upstream's dictionary and ignore list |
 | whitespace, final newline | upstream's pre-commit fixers |
 | internal links the branch newly breaks | lychee on the built site, compared with a cached build of `origin/main` |
+| anchors the branch newly breaks | `scripts/sweep.py`, compared with the base commit (mkdocs ignores these upstream) |
+| consistency leads (advisory) | the other sweep detectors, on changed lines |
+
+## Consistency: review, audit, propagate
+
+Many problems in the docs are not mechanical. A PR updates a limit on one
+page while three others still state the old value. A heading is renamed and
+the links to it break. Copied pages drift apart. `scripts/sweep.py` finds
+leads for these (broken anchors, removed text still referenced elsewhere,
+unlinked new pages, facts that disagree with `etc/facts.toml`, past dates,
+module versions missing from the generated lists, retired systems, copied
+pages). An agent reads each lead in context.
+
+```bash
+make review PR=412        # brief for reviewing a PR: worktree, collisions with recent PRs, sweep
+make audit AREA=pbs       # whole-tree or per-section report -> build/audit/report.md
+make sweep B=my-topic     # leads for what a branch changes
+```
+
+The agent skills build on it. `doc-review` reviews a PR and posts suggested
+changes. `docs-audit` sweeps and files PRs for clear fixes and issues for
+questions only an expert can settle. `propagate` carries one changed fact to
+every page that states it. Findings are tracked in
+[`notes/audit-ledger.md`](notes/audit-ledger.md).
 
 ## Companion decks
 
@@ -65,10 +89,11 @@ embed.
 ## Layout
 
 ```
-CLAUDE.md, .claude/   agent guide, path-scoped rules, skills (doc-pr, deck-polish), spelling hook
+CLAUDE.md, .claude/   agent guide, path-scoped rules, skills, spelling hook
 scripts/              everything the Makefile runs
 decks/                companion deck sources
-notes/                working notes (Zensical readiness)
+notes/                audit ledger, Zensical readiness
+etc/                  fact registry, retired patterns, proper-noun allowlist
 hpc-docs/ worktrees/ vendor/ build/ conda-env/   managed, gitignored
 ```
 

@@ -75,6 +75,13 @@ tabs switch, tables fit, images load and embeds show. Fix and repeat. A
 check failure on something the branch did not touch is upstream's. Note it
 for Ben and don't fix it in this PR.
 
+Then review your own change the way a reviewer would: doc-review step 3
+(the ripple sweep) and step 4 (your PR body's claims) against this branch.
+`make check` prints the consistency leads. For every fact you changed,
+search the whole tree for the old value as well. Fix what belongs to this
+topic. Anything outside the topic goes in the PR body under "Related, not
+changed here", or into the ledger.
+
 ## 6. Ben's review
 
 Show Ben: a summary of the change, the files touched, the `make check`

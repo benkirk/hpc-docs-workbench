@@ -36,10 +36,15 @@ interactive shell, `source etc/config_env.sh`.
 1. `make sync`, then `make new B=<topic-branch>`. Branch names are short and
    kebab-case, and the branch goes to NCAR/HPC-Docs itself (`origin`), not the fork.
 2. Edit in `worktrees/<branch>/docs/`. Follow `.claude/rules/docs-content.md`.
-3. `make check B=<branch>` until it passes. It runs: a strict build, the
-   theme symlink check, new pages in the nav, American spelling on changed lines,
-   codespell, whitespace, and internal links the branch newly breaks (relative to
-   a cached build of `origin/main`, which already has a few broken links).
+3. `make check B=<branch>` until it passes. It runs:
+   - a strict build and the theme symlink check;
+   - new pages in the nav;
+   - anchors the branch newly breaks;
+   - American spelling on changed lines, codespell and whitespace;
+   - internal links the branch newly breaks, relative to a cached build of
+     `origin/main`, which already has a few broken links.
+
+   It also prints advisory consistency leads.
 4. Look at the result: `make shot B=<branch> P=<page/path/>` and read the PNG,
    or `make serve B=<branch>` and give Ben the URL.
 5. **Ask Ben before pushing or opening a PR.** Then
@@ -51,6 +56,29 @@ interactive shell, `source etc/config_env.sh`.
 7. After merge: `make rm B=<branch>`.
 
 The `doc-pr` skill walks through all of this.
+
+## Skills
+
+| Skill | Use it to |
+|---|---|
+| `doc-pr` | take a docs change from request to open PR (with a companion deck if asked) |
+| `doc-review` | review a PR (`/doc-review <n>`) for what it leaves stale or broken elsewhere |
+| `docs-audit` | sweep merges since the last audit, one section, or the whole tree, and file fixes and questions |
+| `propagate` | carry one changed fact to every page that states it, in one PR |
+| `deck-polish` | polish a companion deck (from quarto-livery-decks) |
+
+They share `scripts/sweep.py`, which runs the detectors `anchors`, `removed`,
+`inbound`, `facts`, `dates`, `modules`, `retired` and `copies`. Its output is
+leads to read, not verdicts. Run it with `make sweep [B=]`,
+`make audit [AREA=]` or `make review PR=<n>`. Its data:
+
+- `etc/facts.toml`: the fact registry. A fact stays `unconfirmed` until Ben
+  confirms its value. While pages disagree on an unconfirmed fact, that is a
+  question for an expert; don't pick the majority value.
+- `etc/retired.txt`: retired systems and paths, plus the history pages that
+  may mention them.
+- `notes/audit-ledger.md`: every audit and review finding, and what became
+  of it.
 
 ## Rules
 

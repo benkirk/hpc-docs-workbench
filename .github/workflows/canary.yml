@@ -47,6 +47,8 @@ jobs:
         run: scripts/env.sh && cat etc/conda-env.lock.txt
       - name: strict MkDocs build of upstream main
         run: scripts/canary.sh
+      - name: consistency audit (advisory)
+        run: scripts/audit.sh || true
       - name: Zensical build (advisory)
         continue-on-error: true
         run: |
@@ -61,6 +63,7 @@ jobs:
           path: |
             build/canary/mkdocs.log
             build/zensical.log
+            build/audit/report.md
             etc/conda-env.lock.txt
           if-no-files-found: ignore
 
