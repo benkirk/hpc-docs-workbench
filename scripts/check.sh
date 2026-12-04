@@ -33,8 +33,8 @@ step "consistency leads on what the branch changes (advisory: read each in conte
 in_env python3 "${WB_ROOT}/scripts/sweep.py" --repo "$d" --changed --new-only \
     --only removed,inbound,facts,dates,modules,retired,copies || true
 
-step "American spelling on changed lines (prose_check + codespell en-GB_to_en-US)"
-in_env python3 "${WB_ROOT}/scripts/prose_check.py" --changed "$d" --codespell || failed+=(spelling)
+step "house style on what the branch adds (American spelling, slop, em dashes; warnings advise)"
+in_env python3 "${WB_ROOT}/scripts/prose_check.py" --changed "$d" --codespell || failed+=(style)
 
 changed=()
 while IFS= read -r f; do changed+=("$f"); done < <(cd "$d" && {

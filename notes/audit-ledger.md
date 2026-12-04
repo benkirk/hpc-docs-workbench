@@ -26,7 +26,7 @@ doc-review / docs-audit / propagate skills.
 | # | Finding | Where | Disposition |
 |---|---|---|---|
 | A1 | 3 links to `conda.md#the-ncar-python-library`, broken by #395 (the heading moved to `npl.md`) | `derecho/index.md:92`, `casper/index.md:102`, `jupyterhub/index.md:84` | open |
-| A2 | Same-page anchor `#using-github-actions-mpijob`; the heading reads "Using GitHub Actions with MPIJob" (#399) | `cirrus/guides/13-mpi/mpi.md:15` | open |
+| A2 | Same-page anchor `#using-github-actions-mpijob`; the heading reads "Using GitHub Actions with MPIJob" (#399) | `cirrus/guides/13-mpi/mpi.md:15` | fixed upstream in 1b1d8f4 |
 | A3 | NPL "includes Python 3.10" and the `npl-2022b` example, carried over in #395; current NPL is 2025b with Python 3.12 | `conda.md:17`, `npl.md:14,22` | open |
 | A4 | LLM endpoint given as `qwen.k8s.ucar.edu` and `llm.k8s.ucar.edu` on one page (#399) | `cirrus/guides/14-llm/llm.md:46,106` vs `:75,114,126,141` | open: confirm which is current |
 | A5 | S3 credentials comment still describes asking the CIRRUS team (#399 made keys self-service) | `cirrus/guides/11-storage/s3.md:83` | open |

@@ -28,11 +28,15 @@ import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from mdscan import OPEN, fence_flags, snippet_targets  # noqa: E402
+
 WB_ROOT = Path(__file__).resolve().parent.parent
+FACTS_PATH = WB_ROOT / "etc" / "facts.toml"
+RETIRED_PATH = WB_ROOT / "etc" / "retired.txt"
 DETECTORS = ["anchors", "removed", "inbound", "facts", "dates", "modules", "retired", "copies"]
 TODAY = dt.date.today()
 
-FENCE = re.compile(r"^\s*(```|~~~)")
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
 ATTR_ID = re.compile(r"\{[^}]*#([\w-]+)[^}]*\}\s*$")
 HTML_ID = re.compile(r"""<[^>]+\b(?:id|name)=["']([^"']+)["']""")
@@ -79,15 +83,14 @@ class Corpus:
         return self._text[page]
 
     def lines(self, page, code=True):
-        """(n, line, in_fence) for each line; code=False skips fenced lines."""
-        in_fence = False
-        for n, line in enumerate(self.text(page).splitlines(), 1):
-            if FENCE.match(line):
-                in_fence = not in_fence
+        """(n, line, in_fence) for each line; code=False skips fenced lines.
+        Fence delimiter lines themselves are skipped."""
+        lines = self.text(page).splitlines()
+        for n, (line, fenced) in enumerate(zip(lines, fence_flags(lines)), 1):
+            if fenced and (not code or OPEN.match(line) or not line.strip()
+                           or set(line.strip()) <= {"`", "~"}):
                 continue
-            if in_fence and not code:
-                continue
-            yield n, line, in_fence
+            yield n, line, fenced
 
     def config(self):
         if self.ref:
@@ -111,9 +114,16 @@ def heading_text(raw):
     return raw.replace("*", "")
 
 
-def anchors_of(corpus, page):
+def anchors_of(corpus, page, _depth=0):
+    """Ids a page renders: heading slugs (with toc's _1 suffixes for
+    repeats), {#id} attributes, HTML id/name, and those of snippets it
+    includes."""
     ids, seen = set(), defaultdict(int)
     for _, line, in_fence in corpus.lines(page):
+        if not in_fence and _depth < 3:
+            for t in snippet_targets(line):
+                if t in corpus.pages or t.startswith("docs/"):
+                    ids |= anchors_of(corpus, t, _depth + 1)
         if in_fence:
             continue
         m = HEADING.match(line)
@@ -302,7 +312,7 @@ def norm_value(v):
 
 def det_facts(c, scope, pages, hits):
     """Statements that disagree with each other or with etc/facts.toml."""
-    path = WB_ROOT / "etc" / "facts.toml"
+    path = FACTS_PATH
     if not path.exists():
         return
     facts = tomllib.loads(path.read_text(encoding="utf-8")).get("fact", [])
@@ -423,7 +433,7 @@ def det_modules(c, scope, pages, hits):
 
 def det_retired(c, scope, pages, hits):
     """References to retired systems and paths, outside history pages."""
-    path = WB_ROOT / "etc" / "retired.txt"
+    path = RETIRED_PATH
     if not path.exists():
         return
     pats, allow = [], []
@@ -510,7 +520,7 @@ def main():
     if a.json:
         json.dump(hits, sys.stdout, indent=1)
         print()
-        return 0
+        return 1 if a.fail and hits else 0
     by = defaultdict(list)
     for h in hits:
         by[h["detector"]].append(h)
@@ -527,7 +537,7 @@ def main():
                 print(f"\n## {d}\n")
                 for h in by[d]:
                     print(f"- `{h['file']}:{h['line']}` {h['message']}")
-        return 0
+        return 1 if a.fail and hits else 0
     for d in wanted:
         for h in by[d]:
             print(f"{h['file']}:{h['line']}: [{d}] {h['message']}")

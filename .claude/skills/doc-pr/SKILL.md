@@ -42,7 +42,9 @@ All edits happen in `worktrees/<branch>/`. Never edit `hpc-docs/`.
 - Reuse what exists: snippets for shared job-script examples, existing
   admonition types, the `media/` directory for images.
 - Keep the diff to the change. Don't reflow or restyle untouched text.
-- The prose hook flags British spelling after each edit. Fix it right away.
+- Write in the house style (`.claude/rules/docs-style.md`). The prose hook
+  blocks British spelling, slop words and em dashes after each edit, and
+  passes style warnings back. Fix them right away.
 
 ## 4. Companion deck (only when asked for slides)
 
@@ -74,6 +76,11 @@ Read the screenshot. Check that admonitions render (not as literal `!!!`),
 tabs switch, tables fit, images load and embeds show. Fix and repeat. A
 check failure on something the branch did not touch is upstream's. Note it
 for Ben and don't fix it in this PR.
+
+Then read your new prose against the style guide's slop list (the de-slop
+skill, scoped to your branch: `make style B=<branch>`). Generated drafts
+reliably carry benefit tails, restating intros and summaries, and bold
+carpets that the hook can't see.
 
 Then review your own change the way a reviewer would: doc-review step 3
 (the ripple sweep) and step 4 (your PR body's claims) against this branch.

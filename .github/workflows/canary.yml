@@ -23,8 +23,10 @@ jobs:
       - uses: actions/checkout@v7
       - name: shellcheck
         run: shellcheck -x scripts/*.sh scripts/hooks/pre-push
-      - name: American spelling in the workbench's own prose
-        run: python3 scripts/prose_check.py $(git ls-files '*.md' '*.qmd')
+      - name: unit tests
+        run: python3 -m unittest discover -s tests
+      - name: house style in the workbench's own prose
+        run: python3 scripts/prose_check.py --errors-only $(git ls-files '*.md' '*.qmd')
 
   docs:
     runs-on: ubuntu-latest

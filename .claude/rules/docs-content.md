@@ -57,6 +57,7 @@ and tell Ben.
 
 ## 4. Voice
 
-Second person, present tense, direct ("Run `qsub` to submit…"). Name the
-system (Derecho, Casper) rather than "the cluster". Spell out an acronym on
-first use in a page. American spelling.
+The house style is in `docs-style.md`, which loads with this file. In
+short: second person, imperatives, present tense, sentence-case headings,
+American spelling, and no slop. Name the system (Derecho, Casper) rather
+than "the cluster". Spell out an acronym on first use in a page.

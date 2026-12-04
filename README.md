@@ -20,7 +20,7 @@ make conda-env        # ./conda-env: upstream's conda.yaml plus lychee, codespel
 
 make new B=my-topic   # worktrees/my-topic, a new branch off origin/main
 $EDITOR worktrees/my-topic/docs/...
-make check B=my-topic # strict build, nav, spelling, new broken links
+make check B=my-topic # strict build, nav, anchors, house style, new broken links
 make serve B=my-topic # live preview at the printed localhost URL
 ```
 
@@ -38,7 +38,7 @@ Other people's forks: `FORK_URL=... make bootstrap`. To skip the fork remote:
 | `mkdocs build --strict` | what upstream CI and Read the Docs run |
 | `theme.yml` symlink | upstream's `verify_default_theme` check |
 | new pages are in the nav | upstream ignores omitted files, so strict mode misses this |
-| American spelling on changed lines | [`scripts/prose_check.py`](scripts/prose_check.py) plus codespell's `en-GB_to_en-US`; proper nouns go in `etc/prose-allow.txt` |
+| house style on what the branch adds | [`scripts/prose_check.py`](scripts/prose_check.py) plus codespell's `en-GB_to_en-US`; proper nouns go in `etc/prose-allow.txt` |
 | codespell on changed files | upstream's dictionary and ignore list |
 | whitespace, final newline | upstream's pre-commit fixers |
 | internal links the branch newly breaks | lychee on the built site, compared with a cached build of `origin/main` |
@@ -67,6 +67,17 @@ questions only an expert can settle. `propagate` carries one changed fact to
 every page that states it. Findings are tracked in
 [`notes/audit-ledger.md`](notes/audit-ledger.md).
 
+## House style and de-slop
+
+`.claude/rules/docs-style.md` is the style guide: the voice the docs
+already mostly have, measured across all pages, plus the tells of generated
+prose. `scripts/prose_check.py` enforces the mechanical part
+(`etc/style-rules.toml`) on what each change introduces. Claude's edits get
+it as a hook, and branches get it in `make check`. `make style AREA=pbs`
+counts hits for a section. The `de-slop` skill rewrites a page or a diff
+into the house voice. `scripts/invariants.py` checks that the rewrite kept
+every command, number, link and anchor.
+
 ## Companion decks
 
 Docs pages sometimes carry a slide deck. Decks are Quarto files under
@@ -89,7 +100,7 @@ embed.
 ## Layout
 
 ```
-CLAUDE.md, .claude/   agent guide, path-scoped rules, skills, spelling hook
+CLAUDE.md, .claude/   agent guide, path-scoped rules, skills, house-style hook
 scripts/              everything the Makefile runs
 decks/                companion deck sources
 notes/                audit ledger, Zensical readiness

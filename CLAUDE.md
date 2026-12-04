@@ -40,7 +40,8 @@ interactive shell, `source etc/config_env.sh`.
    - a strict build and the theme symlink check;
    - new pages in the nav;
    - anchors the branch newly breaks;
-   - American spelling on changed lines, codespell and whitespace;
+   - house style on what the branch adds (American spelling, slop words and
+     frames, em dashes; other style rules advise), codespell and whitespace;
    - internal links the branch newly breaks, relative to a cached build of
      `origin/main`, which already has a few broken links.
 
@@ -65,6 +66,7 @@ The `doc-pr` skill walks through all of this.
 | `doc-review` | review a PR (`/doc-review <n>`) for what it leaves stale or broken elsewhere |
 | `docs-audit` | sweep merges since the last audit, one section, or the whole tree, and file fixes and questions |
 | `propagate` | carry one changed fact to every page that states it, in one PR |
+| `de-slop` | rewrite a page or a diff into the house voice, facts unchanged (`scripts/invariants.py` proves it) |
 | `deck-polish` | polish a companion deck (from quarto-livery-decks) |
 
 They share `scripts/sweep.py`, which runs the detectors `anchors`, `removed`,
@@ -85,6 +87,7 @@ leads to read, not verdicts. Run it with `make sweep [B=]`,
 | Rule | Loaded with |
 |---|---|
 | `docs-content.md` | docs pages and `mkdocs.yml` in `hpc-docs/` and `worktrees/` |
+| `docs-style.md` | docs pages: the house style guide (voice, headings, terms, slop tells) |
 | `decks.md` | `decks/**` |
 
 ## Companion decks
@@ -105,10 +108,14 @@ image tag in `decks/decks.mk` is the one pin. There are two ways to publish:
 - ❌ **DON'T** push to `main` (a pre-push hook in `hpc-docs/.git/hooks` also refuses it),
   merge PRs, or force-push a branch someone else has pushed to.
 - ❌ **DON'T** push, open a PR or comment on GitHub without Ben's go-ahead for that action.
-- ❌ **DON'T** use British spelling in prose. A PostToolUse hook runs
-  `scripts/prose_check.py` on every Markdown or Quarto file you edit, and
-  `make check` repeats it. Proper nouns with British spelling (an
-  organization's official name) go in `etc/prose-allow.txt`, one per line.
+- ❌ **DON'T** write British spelling, generated-sounding words (`robust`,
+  `seamless`, `leverage`), filler frames (`Let's`, `Whether you're`), summary
+  headings or em dashes. A PostToolUse hook runs `scripts/prose_check.py` on
+  every Markdown or Quarto file you edit. It blocks on these errors and
+  passes house-style warnings back as advice. `make check` repeats it. Both
+  judge only what an edit introduces. The rules are in
+  `etc/style-rules.toml`; proper nouns go in `etc/prose-allow.txt` (British
+  spellings) or `etc/style-terms.txt` (capitalized words in headings).
 - ❌ **DON'T** edit `hpc-docs/` directly for a PR; use a worktree. `hpc-docs/` stays on `main`.
 - ✅ Keep a PR to one topic. Fix existing problems you notice in a separate PR
   (or list them for Ben) rather than folding them in.
@@ -125,8 +132,12 @@ records an advisory `zensical build` of upstream main.
 
 ## Workbench development
 
-- `make lint` runs shellcheck and the prose check over this repo's own Markdown;
-  CI runs the same.
+- `make lint` runs shellcheck, the unit tests (`tests/`, also `make test`) and
+  the prose check over this repo's own Markdown; CI runs the same. A change to
+  a check script comes with a test. The fixtures in `tests/helpers.py` build a
+  throwaway docs repo with an `origin/main`.
+- When writing about slop in this repo's own Markdown, quote the words in
+  backticks. The hook treats code spans as code, not prose.
 - Scripts are bash with `set -euo pipefail` and share `scripts/common.sh`.
   Python helpers use only the standard library.
 - Upstream conventions worth matching come from Ben's other repos

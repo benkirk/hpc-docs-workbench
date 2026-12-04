@@ -1,0 +1,132 @@
+# House-style rules for NCAR HPC-Docs prose, checked by scripts/prose_check.py.
+#
+# The rules codify what the docs already mostly do: the 2026-12-04 voice
+# survey of 152 pages measured each convention (counts in `why`). They judge
+# only text a change introduces: a phrase that was already on the line before
+# the edit is never reported. Code, URLs, link targets, HTML tags and
+# admonition/tab markers are blanked before matching.
+#
+# level = "error": not the house voice anywhere; the PostToolUse hook blocks
+#                  (exit 2) and `make check` fails.
+# level = "warn":  the house mostly does otherwise; reported as advice.
+# where = "prose" (default) or "heading" (lines starting with #).
+#
+# A deliberate exception on one line: end it with <!-- prose-ok -->.
+
+# ---------------------------------------------------------------- slop -----
+# Words and frames the house never uses, and that mark generated prose.
+
+[[rule]]
+id = "slop-word"
+level = "error"
+pattern = '''(?i)\b(?:delve[sd]?|delving|seamless(?:ly)?|leverag(?:e|es|ed|ing)|robust(?:ly|ness)?|comprehensive(?:ly)?|powerful|streamlin(?:e|es|ed|ing)|crucial(?:ly)?|empower(?:s|ed|ing)?|unlock(?:s|ed|ing)?|effortless(?:ly)?|cutting[- ]edge|game[- ]chang\w*|supercharg\w*|elevat(?:e|es|ing) your|tapestry|embark(?:s|ed|ing)?|myriad|plethora|paramount|pivotal|holistic|synerg\w*|revolutioniz\w*|state[- ]of[- ]the[- ]art|best[- ]in[- ]class|world[- ]class)\b'''
+message = "generated-sounding word; say the plain thing (use, strong, complete, simplify, important) or cut it"
+why = "comprehensive 6, robust 8, leverage 14 (mostly CIRRUS); delve, seamless, unlock, empower: 0"
+
+[[rule]]
+id = "slop-frame"
+level = "error"
+pattern = '''(?i)\b(?:whether you(?:'re| are)\b|let's\b|in today's\b|it(?:'s| is) worth noting|it(?:'s| is) important to (?:note|remember|understand)|it should be noted|in (?:summary|conclusion)\b|to sum up|rest assured|don't hesitate|feel free to|dive (?:in|into|deeper)\b|deep dive|harness(?:es|ing)? the power|navigat(?:e|ing) the (?:complexities|world|landscape)|look no further|the (?:key|secret) to\b|whole new level|happy (?:coding|computing)\b)'''
+message = "filler frame; start with the fact or the instruction"
+why = "Let's 14, whether you 6, feel free 4, in summary 2; the rest 0"
+
+[[rule]]
+id = "key-points-heading"
+level = "error"
+where = "heading"
+pattern = '''(?i)^#+\s*(?:\*\*)?(?:key (?:points|takeaways|concepts|features|benefits)|summary|conclusion|overview of key|wrapping up|final thoughts|next steps and conclusion)\b'''
+message = "summary-style heading; a docs page ends when its content ends, without restating it"
+why = "Key Points/Concepts 4, summary sections 3, all recent CIRRUS pages"
+
+[[rule]]
+id = "em-dash"
+level = "error"
+pattern = '—'
+message = "em dash; the docs use commas, colons, parentheses or a new sentence"
+why = "45 em dashes in 12 of 152 files, led by recent pages"
+
+[[rule]]
+id = "this-page-opener"
+level = "warn"
+pattern = '''(?i)^\s*(?:this (?:page|document|guide|section) (?:describes|explains|covers|provides|will|walks|outlines|is designed)|in this (?:page|guide|section|document),? (?:we|you) will)'''
+message = "meta opener; start with what the system or task is (\"Casper is ...\", \"To submit ...\")"
+why = "92 of 152 pages open with a plain statement; 8 with \"This page...\""
+
+# ---------------------------------------------------------- formatting -----
+
+[[rule]]
+id = "exclamation"
+level = "warn"
+pattern = '''(?<=[A-Za-z0-9)])!(?=\s|$|["')\]])'''
+unless = '''^\s*"'''
+message = "exclamation mark; state it plainly"
+why = "about 10 in prose, all in three pages (danger admonition titles use one; they are exempt)"
+
+[[rule]]
+id = "emoji"
+level = "warn"
+pattern = '[\U0001F300-\U0001FAFF☀-⛿✀-➿]'
+message = "emoji in prose (a ✅/❌ comparison table is the one house use)"
+why = "1 page"
+
+[[rule]]
+id = "spaced-dash"
+level = "warn"
+pattern = '''(?<=\w) [-–] (?=\w)'''
+message = "spaced hyphen or en dash used as a dash; use a comma, colon or parentheses"
+why = "97 spaced en dashes and 62 spaced hyphens, in a few pages"
+
+[[rule]]
+id = "bold-note"
+level = "warn"
+pattern = '''(?i)\*\*(?:note|tip|warning|important|caution)s?:?\*\*:?'''
+message = "bold pseudo-admonition; use !!! note (or tip, warning) instead"
+why = "6, mostly CIRRUS"
+
+[[rule]]
+id = "heading-punctuation"
+level = "warn"
+where = "heading"
+pattern = '''[:!]\s*$'''
+message = "heading ending in a colon or !; headings are plain labels"
+why = "8 in 152 pages"
+
+[[rule]]
+id = "heading-bold"
+level = "warn"
+where = "heading"
+pattern = '''^\s*#+\s*\*\*'''
+message = "bold heading; the heading style already sets it apart"
+why = "24 in 152 pages"
+
+# ------------------------------------------------------------- terms -------
+# One spelling per term, the one the docs mostly use.
+
+[[rule]]
+id = "term"
+level = "warn"
+pattern = '''\b(?:e-mail|jobscripts?|Glade|DUO|PBS ?Pro|Jupyterhub|Jupyter Hub|Open On Demand|OpenOnDemand|LMOD|LMod|Login to|login to the (?:system|cluster|node))\b'''
+message = "house term: email, job script, GLADE, Duo, PBS, JupyterHub, Open OnDemand, Lmod, \"log in to\" (verb)"
+why = "email 64:0, job script 58:0, GLADE 94:1, Duo 51:4, PBS 425:8, JupyterHub 53:6, log in to 81:1"
+
+[[rule]]
+id = "term-hours"
+level = "warn"
+pattern = '''\b(?:core|GPU) hours\b'''
+message = "house term: core-hours, GPU-hours"
+why = "core-hours 47:3, GPU-hours 20:8"
+
+# ------------------------------------------------------------- filler ------
+# Common in the docs, but they add nothing; advice only on new text.
+
+[[rule]]
+id = "filler"
+level = "warn"
+pattern = '''(?i)\b(?:simply|easily|utiliz(?:e|es|ed|ing|ation)|in order to|very|basically|actually|really|quite|essentially)\b'''
+message = "filler; cut it (\"utilize\" is \"use\", \"in order to\" is \"to\")"
+why = "simply 43, easily 30, utilize 28, in order to 26, very 24: present, never needed"
+
+# Title Case headings are checked in code (prose_check.py heading_case):
+# sentence case is the house style (496 vs about 160 true Title Case outside
+# the CIRRUS guides). Proper nouns, known from etc/style-terms.txt and from
+# words capitalized mid-sentence in the same page, may stay capitalized.

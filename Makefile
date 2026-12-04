@@ -10,7 +10,7 @@ FMT   ?= html
 P     ?=
 AREA  ?=
 
-.PHONY: help bootstrap conda-env sync new list rm serve check shot sweep audit review preview canary \
+.PHONY: help bootstrap conda-env sync new list rm serve check shot style test sweep audit review preview canary \
         deck-new deck deck-qa deck-embed lint
 
 help:            ## list targets
@@ -32,7 +32,7 @@ rm:              ## B=<branch>: remove a worktree (keeps unmerged branches)
 
 serve:           ## [B=] mkdocs serve --strict (port stable per branch; PORT= to choose)
 	@$(S)/serve.sh "$(B)"
-check:           ## [B=] build --strict, nav, American spelling, codespell, whitespace, new broken links
+check:           ## [B=] build --strict, nav, anchors, house style, codespell, whitespace, new broken links
 	@$(S)/check.sh "$(B)"
 shot:            ## [B=] P=<page path>: screenshot a page of the last check's build
 	@$(S)/screenshot.sh "$(or $(B),main)" "$(P)"
@@ -56,6 +56,11 @@ deck-qa:         ## D=<deck>: the framework's visual QA (see the deck-polish ski
 deck-embed:      ## D=<deck> B=<branch> P=<page.md> [MODE=html|gslides]: embed a deck in a page
 	@$(S)/deck-embed.sh "$(D)" "$(B)" "$(P)"
 
-lint:            ## shellcheck scripts/ and prose_check the workbench's own markdown
+style:           ## [B=|AREA=] house-style counts: a branch's new text, a docs section, or the whole tree
+	@$(S)/style.sh "$(B)" "$(AREA)"
+test:            ## unit tests of the workbench's Python checks
+	@python3 -m unittest discover -s tests
+lint:            ## shellcheck scripts/, unit tests, and prose_check the workbench's own markdown
 	@PATH="$(CURDIR)/conda-env/bin:$$PATH" shellcheck -x $(S)/*.sh $(S)/hooks/pre-push
-	@python3 $(S)/prose_check.py $$(git ls-files '*.md' '*.qmd')
+	@python3 -m unittest discover -s tests 2>&1 | tail -1
+	@python3 $(S)/prose_check.py --errors-only $$(git ls-files '*.md' '*.qmd')

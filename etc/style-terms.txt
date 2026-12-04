@@ -1,0 +1,93 @@
+# Proper nouns that may stay capitalized in sentence-case headings, one per
+# line (case-sensitive; multiword entries allowed). prose_check.py also
+# treats a word as a proper noun when the same page capitalizes it
+# mid-sentence, so only list names that pages rarely use in running text.
+NSF
+NCAR
+CISL
+UCAR
+Derecho
+Casper
+Cheyenne
+Gust
+GLADE
+Campaign Storage
+Boreas
+CIRRUS
+Stratus
+Thunder
+PBS
+Globus
+Duo
+JupyterHub
+Jupyter
+JupyterLab
+Open OnDemand
+OnDemand
+Python
+Conda
+Miniforge
+Pixi
+Spack
+Lmod
+Linux
+Unix
+macOS
+Windows
+GitHub
+GitLab
+Git
+Kubernetes
+Helm
+Docker
+Apptainer
+Podman
+Singularity
+MATLAB
+IDL
+NCL
+R
+RStudio
+Julia
+Fortran
+CUDA
+NVIDIA
+AMD
+Intel
+Cray
+HPE
+MPI
+OpenMP
+Dask
+VS Code
+Visual Studio Code
+ParaView
+VAPOR
+CESM
+WRF
+MPAS
+NetCDF
+HDF5
+Lustre
+Slack
+Zoom
+Google
+Drive
+Dropbox
+Arm
+Forge
+DDT
+MAP
+Score-P
+Vampir
+Kanban
+Agile
+Binder
+BinderHub
+Argo
+ArgoCD
+Harbor
+Ceph
+S3
+Qwen
+AI

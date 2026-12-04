@@ -84,6 +84,12 @@ pilot showed which searches pay off:
   (`etc/facts.toml`), its value has to agree. If the PR settles an
   unconfirmed fact, note that for `propagate`.
 
+- **Style, last and lightest.** `make style B=review-<n>` lists house-style
+  hits on the lines the PR adds. Errors (slop words, em dashes, British
+  spelling) are worth a suggestion. Of the warnings and structural tells
+  (the de-slop skill), pick at most a handful that a reader would notice.
+  Never comment on style in lines the PR didn't touch.
+
 Say which of these passes found nothing as well as which found something.
 
 ## 4. The PR body's claims
@@ -102,7 +108,9 @@ In this order, in the terminal:
    - *suggest in diff*: the fix is on a line the PR adds or changes;
    - *follow-up*: stale or contradicting text elsewhere, for a separate PR;
    - *ask an expert*: the tree disagrees with itself and the true value is
-     unknown.
+     unknown;
+   - *style*: a house-style suggestion on an added line, ranked after every
+     factual finding.
 
    Give each finding the evidence (`file:line` on both sides) and the fix
    with its size.
