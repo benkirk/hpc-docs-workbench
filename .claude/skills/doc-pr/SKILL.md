@@ -77,6 +77,13 @@ tabs switch, tables fit, images load and embeds show. Fix and repeat. A
 check failure on something the branch did not touch is upstream's. Note it
 for Ben and don't fix it in this PR.
 
+If the change adds or edits a job script, a command or sample output, try
+it on the machine (`.claude/rules/hpc.md`; `make hpc-check` first). Run a job
+script with `make job H=<host> B=<branch> P=<page.md> N=<k>` in the
+background: one node and up to 30 minutes need no OK. Check a module or
+command with `scripts/hpc.sh run <host> '<cmd>'`. Say in the PR body what you
+ran and on which system, without user names or paths from the output.
+
 Then read your new prose against the style guide's slop list (the de-slop
 skill, scoped to your branch: `make style B=<branch>`). Generated drafts
 reliably carry benefit tails, restating intros and summaries, and bold

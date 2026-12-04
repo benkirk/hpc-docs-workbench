@@ -208,6 +208,45 @@ class Retired(unittest.TestCase):
 
 
 class Modules(unittest.TestCase):
+    def setUp(self):
+        # No live snapshot unless a test makes one (build/hpc/ may hold a real one).
+        self.saved = sweep.SNAPSHOT_ROOT
+        self.snap = tempfile.TemporaryDirectory()
+        sweep.SNAPSHOT_ROOT = Path(self.snap.name)
+
+    def tearDown(self):
+        sweep.SNAPSHOT_ROOT = self.saved
+        self.snap.cleanup()
+
+    def snapshot(self, system, day, mods):
+        d = Path(self.snap.name) / system / day
+        d.mkdir(parents=True)
+        (d / "modules-spider.txt").write_text("\n".join(mods) + "\n")
+        (Path(self.snap.name) / system / "latest").symlink_to(day)
+
+    def test_live_snapshot_outranks_the_list(self):
+        self.snapshot("derecho", "2026-12-01", ["gcc/13.2.0", "gcc/14.1.0"])
+        repo = DocsRepo({
+            "docs/compute-systems/derecho/derecho-modules-list.md": "  gcc: gcc/12.2.0, gcc/13.2.0\n",
+            "docs/compute-systems/derecho/compiling.md":
+                "module load gcc/12.2.0\nmodule load gcc/14.1.0\nmodule load gcc/9.1.0\n",
+            "docs/compute-systems/casper/x.md": "module load gcc/9.1.0\n",
+            "docs/general.md": "module load gcc/9.1.0\n",
+        })
+        try:
+            found = run(repo, "modules")
+            self.assertEqual(sorted((f, n, m) for f, n, m in found), [
+                # No casper snapshot: a casper page falls back to the lists.
+                ("docs/compute-systems/casper/x.md", 1, "gcc/9.1.0 is not in the casper module list"),
+                ("docs/compute-systems/derecho/compiling.md", 1,
+                 "gcc/12.2.0 is not on derecho (live snapshot of 2026-12-01); the docs' module list still has it"),
+                ("docs/compute-systems/derecho/compiling.md", 3,
+                 "gcc/9.1.0 is not on derecho (live snapshot of 2026-12-01)"),
+                ("docs/general.md", 1, "gcc/9.1.0 is not in the derecho or casper module list"),
+            ])
+        finally:
+            repo.cleanup()
+
     def test_version_missing_from_list(self):
         repo = DocsRepo({
             "docs/compute-systems/derecho/derecho-modules-list.md": "  gcc: gcc/12.2.0, gcc/13.2.0\n",

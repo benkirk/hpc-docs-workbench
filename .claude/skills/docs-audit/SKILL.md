@@ -47,7 +47,7 @@ sweep may already be fixed (mark it) or still waiting.
 | `dates` | high | an `extra:` deadline in the past means the macro needs the next date, and only Ben or the allocations team knows it. A past date in future tense needs rewording. |
 | `facts` | high | pages disagree on a registered fact. Unconfirmed means ask: it is an *issue*, not a guess. Confirmed means the page is wrong: a *PR*. |
 | `retired` | high | a dead path or host in a live instruction. The fix is the current path (`/glade/derecho/scratch/$USER`, `derecho.hpc.ucar.edu`). Sample output from a retired system needs fresh output, which Ben may need to generate. |
-| `modules` | medium | absent from the generated list. If the list itself is stale (the detector reports its age), regenerate it first (`make derecho_modules_list` upstream, over SSH, Ben's). A miss can mean the prose is newer than the list. |
+| `modules` | medium | `make hpc-snapshot` before the audit: a lead that names a live snapshot means the version is not on the machine now, which is a fix. Without a snapshot it is checked against the generated list. When that list is stale (the detector reports its age), regenerate it in its own PR with `make modules-list B=<branch>`. A miss against the list alone can mean the prose is newer than the list. |
 | `inbound` | medium | an unreachable page: link it from where readers look, or retire it with a redirect. |
 | `copies` | lead | pages sharing many lines. Diff them (`git diff --no-index a b`) for drift. Consider proposing one source with `--8<--` snippets. |
 
