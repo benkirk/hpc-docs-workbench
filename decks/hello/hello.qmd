@@ -1,0 +1,36 @@
+---
+title: "hello"
+subtitle: "Companion slides for the NCAR HPC documentation"
+author: "NSF NCAR Computational and Information Systems Lab"
+date: last-modified
+format:
+  engine-revealjs:
+    embed-resources: true   # one self-contained .html to embed in the docs
+    chalkboard: false       # the whiteboard cannot be embedded
+---
+
+# Overview
+
+## What this covers {.vcenter}
+
+- One idea per slide; `##` starts a slide, `#` a section divider
+- The docs page carries the detail; slides carry the picture
+- Link back to the page: [NCAR HPC Docs](https://ncar-hpc-docs.readthedocs.io/)
+
+::: {.notes}
+Speaker notes: the pptx notes pane and the revealjs speaker view (`s`).
+:::
+
+## An example job script
+
+```bash
+#!/bin/bash
+#PBS -N hello
+#PBS -A <project_code>
+#PBS -q main
+#PBS -l select=1:ncpus=128:mpiprocs=128
+#PBS -l walltime=00:10:00
+mpiexec ./hello_world
+```
+
+# Questions?

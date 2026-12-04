@@ -1,0 +1,5 @@
+# ripgrep (and so Claude's Grep/Glob) reads this after .gitignore: search the
+# managed checkouts even though git ignores them here.
+!/hpc-docs/
+!/worktrees/
+!/vendor/

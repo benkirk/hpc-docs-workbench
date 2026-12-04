@@ -1,0 +1,56 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(make help)",
+      "Bash(make list)",
+      "Bash(make sync)",
+      "Bash(make check:*)",
+      "Bash(make check)",
+      "Bash(make serve:*)",
+      "Bash(make shot:*)",
+      "Bash(make preview:*)",
+      "Bash(make canary)",
+      "Bash(make lint)",
+      "Bash(make new:*)",
+      "Bash(make deck:*)",
+      "Bash(make deck-qa:*)",
+      "Bash(make deck-new:*)",
+      "Bash(make deck-embed:*)",
+      "Bash(scripts/prose_check.py:*)",
+      "Bash(scripts/rtd-preview.sh:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git -C hpc-docs status:*)",
+      "Bash(git -C hpc-docs log:*)",
+      "Bash(git -C hpc-docs diff:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh run list:*)",
+      "Bash(gh run view:*)"
+    ],
+    "deny": [
+      "Bash(gh pr merge:*)",
+      "Bash(git push origin main:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/prose_check.py\" --hook",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

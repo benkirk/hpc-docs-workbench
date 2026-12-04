@@ -1,0 +1,12 @@
+# Proper nouns with British spelling: prose_check.py and codespell skip these
+# exact phrases. One per line, case-sensitive.
+European Centre for Medium-Range Weather Forecasts
+World Climate Research Programme
+Hadley Centre
+Met Office Hadley Centre
+National Centre for Atmospheric Science
+Jülich Supercomputing Centre
+Swiss National Supercomputing Centre
+Barcelona Supercomputing Centre
+Leibniz Supercomputing Centre
+Deutsches Klimarechenzentrum

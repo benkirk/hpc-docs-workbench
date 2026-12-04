@@ -1,0 +1,5 @@
+source-path=SCRIPTDIR
+external-sources=true
+# SC2034: common.sh defines shared variables for the scripts that source it.
+# SC2218: false positive for common.sh's functions called inside case arms.
+disable=SC2034,SC2218

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Installed by hpc-docs-workbench `make bootstrap`. Refuses pushes to main:
+# changes reach NCAR/HPC-Docs main only through a reviewed pull request.
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+    case "${remote_ref}" in
+        refs/heads/main|refs/heads/master)
+            echo "pre-push: refusing to push to ${remote_ref#refs/heads/} (open a PR from a topic branch)" >&2
+            exit 1 ;;
+    esac
+done
+exit 0

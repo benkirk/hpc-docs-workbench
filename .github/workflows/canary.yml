@@ -1,0 +1,91 @@
+name: canary
+
+# Nightly: build NCAR/HPC-Docs main as Read the Docs does (strict, unpinned
+# conda.yaml) to catch upstream breakage or plugin drift early; try Zensical
+# (advisory); lint the workbench; build the companion decks in the pinned
+# livery image.
+
+on:
+  schedule:
+    - cron: "17 9 * * *"   # 02:17 MST
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: shellcheck
+        run: shellcheck -x scripts/*.sh scripts/hooks/pre-push
+      - name: American spelling in the workbench's own prose
+        run: python3 scripts/prose_check.py $(git ls-files '*.md' '*.qmd')
+
+  docs:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
+    env:
+      UPSTREAM_URL: https://github.com/NCAR/HPC-Docs.git
+      FORK_URL: ""
+    steps:
+      - uses: actions/checkout@v7
+      - uses: conda-incubator/setup-miniconda@v3
+        with:
+          auto-activate-base: false
+          miniforge-version: latest
+      - name: bootstrap
+        run: scripts/bootstrap.sh
+      - name: conda env (upstream conda.yaml + tools)
+        run: scripts/env.sh && cat etc/conda-env.lock.txt
+      - name: strict MkDocs build of upstream main
+        run: scripts/canary.sh
+      - name: Zensical build (advisory)
+        continue-on-error: true
+        run: |
+          python3 -m venv /tmp/zensical && /tmp/zensical/bin/pip install -q zensical
+          /tmp/zensical/bin/zensical --version | tee build/zensical.log
+          cd hpc-docs && NO_COLOR=1 /tmp/zensical/bin/zensical build -f mkdocs.yml 2>&1 | tee -a ../build/zensical.log
+          exit "${PIPESTATUS[0]}"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: canary-logs
+          path: |
+            build/canary/mkdocs.log
+            build/zensical.log
+            etc/conda-env.lock.txt
+          if-no-files-found: ignore
+
+  pin:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      decks: ${{ steps.tag.outputs.decks }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: tag
+        run: |
+          echo "tag=$(sed -n 's/^DECKS_IMAGE_TAG[[:space:]]*:=[[:space:]]*//p' decks/decks.mk)" >> "$GITHUB_OUTPUT"
+          echo "decks=$(cd decks && ls -d */ 2>/dev/null | tr -d / | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+
+  decks:
+    needs: pin
+    if: needs.pin.outputs.decks != ''
+    runs-on: ubuntu-latest
+    container: ghcr.io/benkirk/quarto-livery-decks:${{ needs.pin.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: build every deck to HTML and pptx
+        run: |
+          for d in ${{ needs.pin.outputs.decks }}; do
+            echo "::group::$d"
+            make -C "decks/$d" -f /opt/quarto-livery-decks/Make.common DECKS="$d" html pptx
+            echo "::endgroup::"
+          done

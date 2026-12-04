@@ -1,0 +1,8 @@
+# Checking tools layered on top of hpc-docs/conda.yaml by scripts/env.sh.
+channels:
+  - conda-forge
+dependencies:
+  - codespell>=2.4
+  - lychee
+  - pre-commit
+  - shellcheck

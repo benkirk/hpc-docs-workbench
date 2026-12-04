@@ -1,0 +1,22 @@
+# Managed checkouts (made by `make bootstrap` / `make new`)
+/hpc-docs/
+/worktrees/
+/vendor/
+# Environment and build output
+/conda-env/
+/build/
+# Deck build output and the framework's per-deck links
+/decks/*/*.html
+/decks/*/*.pptx
+/decks/*/*.pdf
+/decks/*/*_files/
+/decks/*/_quarto.yml
+/decks/*/_extensions
+/decks/*/_livery
+/decks/*/.quarto/
+/decks/*/_qa/
+/decks/_site/
+.DS_Store
+__pycache__/
+/decks/*/.livery
+/decks/*/.details

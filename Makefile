@@ -1,0 +1,54 @@
+# hpc-docs-workbench: thin wrapper over scripts/. `make help` lists targets.
+#   B=<branch>  a PR worktree under worktrees/ (empty: the hpc-docs/ clone)
+#   D=<deck>    a companion deck under decks/
+SHELL := /bin/bash
+S     := scripts
+B     ?=
+D     ?=
+PR    ?=
+FMT   ?= html
+P     ?=
+
+.PHONY: help bootstrap conda-env sync new list rm serve check shot preview canary \
+        deck-new deck deck-qa deck-embed lint
+
+help:            ## list targets
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | expand -t 16
+
+bootstrap:       ## clone NCAR/HPC-Docs -> hpc-docs/, pin vendor/quarto-livery-decks, install the push guard
+	@$(S)/bootstrap.sh
+conda-env:       ## build ./conda-env from hpc-docs/conda.yaml + checking tools
+	@$(S)/env.sh
+sync:            ## fast-forward hpc-docs/ to origin/main
+	@$(S)/sync.sh
+
+new:             ## B=<branch>: worktree for a PR (tracks origin/<branch> if it exists)
+	@$(S)/wt.sh new "$(B)"
+list:            ## list worktrees
+	@$(S)/wt.sh list
+rm:              ## B=<branch>: remove a worktree (keeps unmerged branches)
+	@$(S)/wt.sh rm "$(B)"
+
+serve:           ## [B=] mkdocs serve --strict (port stable per branch; PORT= to choose)
+	@$(S)/serve.sh "$(B)"
+check:           ## [B=] build --strict, nav, American spelling, codespell, whitespace, new broken links
+	@$(S)/check.sh "$(B)"
+shot:            ## [B=] P=<page path>: screenshot a page of the last check's build
+	@$(S)/screenshot.sh "$(or $(B),main)" "$(P)"
+preview:         ## PR=<n>: RTD preview build state and URL (WAIT=1 to poll)
+	@$(S)/rtd-preview.sh "$(PR)" $(if $(WAIT),--wait)
+canary:          ## strict build of upstream main as RTD would
+	@$(S)/canary.sh
+
+deck-new:        ## D=<deck>: scaffold decks/<deck>/<deck>.qmd
+	@$(S)/deck.sh new "$(D)"
+deck:            ## D=<deck> [FMT=html|pptx|pdf|"html pptx"]: build in the livery container (FRAMEWORK= for a checkout)
+	@$(S)/deck.sh build "$(D)" $(FMT)
+deck-qa:         ## D=<deck>: the framework's visual QA (see the deck-polish skill)
+	@$(S)/deck.sh build "$(D)" qa
+deck-embed:      ## D=<deck> B=<branch> P=<page.md> [MODE=html|gslides]: embed a deck in a page
+	@$(S)/deck-embed.sh "$(D)" "$(B)" "$(P)"
+
+lint:            ## shellcheck scripts/ and prose_check the workbench's own markdown
+	@PATH="$(CURDIR)/conda-env/bin:$$PATH" shellcheck -x $(S)/*.sh $(S)/hooks/pre-push
+	@python3 $(S)/prose_check.py $$(git ls-files '*.md' '*.qmd')
