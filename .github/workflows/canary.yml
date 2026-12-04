@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: shellcheck
-        run: shellcheck -x scripts/*.sh scripts/hooks/pre-push
+        run: shellcheck -x scripts/*.sh scripts/remote/*.sh scripts/hooks/pre-push
       - name: unit tests
         run: python3 -m unittest discover -s tests
       - name: house style in the workbench's own prose
