@@ -81,3 +81,10 @@ life 2027-05-05). It also tries an advisory [Zensical](https://zensical.org)
 build (see [`notes/zensical-readiness.md`](notes/zensical-readiness.md)),
 lints the workbench, and builds the decks.
 
+
+## License
+
+The workbench tooling (scripts, Makefile, CI, agent guidance) is under the
+[MIT License](LICENSE). Deck sources under `decks/` are under
+[CC BY-SA 4.0](decks/LICENSE.txt), the same license as the NCAR HPC
+documentation they are embedded in.
