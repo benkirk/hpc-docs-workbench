@@ -21,7 +21,10 @@ Restate it as **subject, value, scope and source**: "Derecho preempt queue:
 SIGTERM-to-SIGKILL grace period is 10 minutes; source: <who or what Ben
 cites>". If Ben gives no source, ask for one. The registry records it, and a
 reviewer will want it. If the fact is ambiguous (which system? which
-queue?), ask before searching.
+queue?), ask before searching. When the machine can show the value (a
+queue limit in `build/hpc/<host>/latest/queues.txt` after `make
+hpc-snapshot`, a module version, a path), check it there and tell Ben what
+you saw. Seeing the value live does not confirm the fact: Ben still does.
 
 ## 2. Find every statement
 

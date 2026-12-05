@@ -9,9 +9,14 @@ PR    ?=
 FMT   ?= html
 P     ?=
 AREA  ?=
+H     ?=
+F     ?=
+N     ?=
+Q     ?=
 
 .PHONY: help bootstrap conda-env sync new list rm serve check shot style test sweep audit review preview canary \
-        deck-new deck deck-qa deck-embed lint
+        deck-new deck deck-qa deck-embed lint \
+        hpc-check hpc-snapshot modules-list job big-job
 
 help:            ## list targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | expand -t 16
@@ -56,11 +61,24 @@ deck-qa:         ## D=<deck>: the framework's visual QA (see the deck-polish ski
 deck-embed:      ## D=<deck> B=<branch> P=<page.md> [MODE=html|gslides]: embed a deck in a page
 	@$(S)/deck-embed.sh "$(D)" "$(B)" "$(P)"
 
+# Derecho and Casper over Ben's ssh sockets (.claude/rules/hpc.md). The job
+# targets name the script by full path so S= on the command line cannot swap it.
+hpc-check:       ## are the derecho and casper ssh masters live? (H= for one host)
+	@$(S)/hpc.sh check $(H)
+hpc-snapshot:    ## [H=derecho|casper] read-only: modules, queues, login env -> build/hpc/<host>/latest
+	@$(S)/hpc.sh snapshot $(H)
+modules-list:    ## B=<branch> [H=]: regenerate the docs' module lists with upstream's utils script
+	@$(S)/hpc.sh modules-list "$(B)" $(H)
+job:             ## H=derecho|casper (F=<script> | P=<page.md> N=<k>) [B=] [Q=]: 1 node, <=30 min, waits
+	@$(CURDIR)/scripts/hpc-job.sh --gate=small "$(H)" "$(B)" "$(F)" "$(P)" "$(N)" "$(Q)"
+big-job:         ## same as job, no size limit: only with Ben's OK
+	@$(CURDIR)/scripts/hpc-job.sh --gate=big "$(H)" "$(B)" "$(F)" "$(P)" "$(N)" "$(Q)"
+
 style:           ## [B=|AREA=] house-style counts: a branch's new text, a docs section, or the whole tree
 	@$(S)/style.sh "$(B)" "$(AREA)"
 test:            ## unit tests of the workbench's Python checks
 	@python3 -m unittest discover -s tests
 lint:            ## shellcheck scripts/, unit tests, and prose_check the workbench's own markdown
-	@PATH="$(CURDIR)/conda-env/bin:$$PATH" shellcheck -x $(S)/*.sh $(S)/hooks/pre-push
+	@PATH="$(CURDIR)/conda-env/bin:$$PATH" shellcheck -x $(S)/*.sh $(S)/remote/*.sh $(S)/hooks/pre-push
 	@python3 -m unittest discover -s tests 2>&1 | tail -1
 	@python3 $(S)/prose_check.py --errors-only $$(git ls-files '*.md' '*.qmd')

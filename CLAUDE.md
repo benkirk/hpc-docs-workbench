@@ -16,7 +16,8 @@ not in this repo. They live in managed checkouts that git ignores here:
 | `worktrees/<branch>/` | one git worktree per PR branch, made by `make new B=<branch>` |
 | `vendor/quarto-livery-decks/` | the deck framework at the pinned tag, for reference: `docs/authoring.md`, `decks/sample/sample.qmd` |
 | `decks/<deck>/` | companion slide decks (tracked here) |
-| `build/<branch>/` | build output, logs and screenshots of `make check` and `make shot` |
+| `build/<branch>/` | build output, logs and screenshots of `make check` and `make shot`; `jobs/` from `make job` |
+| `build/hpc/<host>/` | read-only snapshots of Derecho and Casper from `make hpc-snapshot` |
 
 Start sessions at the workbench root so this file and `.claude/` apply to
 everything under `hpc-docs/` and `worktrees/`. `make help` lists every target.
@@ -89,6 +90,29 @@ leads to read, not verdicts. Run it with `make sweep [B=]`,
 | `docs-content.md` | docs pages and `mkdocs.yml` in `hpc-docs/` and `worktrees/` |
 | `docs-style.md` | docs pages: the house style guide (voice, headings, terms, slop tells) |
 | `decks.md` | `decks/**` |
+| `hpc.md` | `scripts/hpc*`, `scripts/remote/**`, `build/hpc/**`: reaching Derecho and Casper |
+
+## Derecho and Casper
+
+The workbench reaches the machines over plain ssh, through the ControlMaster
+sockets Ben opens by hand with Duo (`ssh derecho true`, `ssh casper true`;
+they last about 10 days). Scripts never answer 2FA. With no live socket they
+fail at once, and the fix is to ask Ben for `! ssh <host> true`. The rules
+are in `.claude/rules/hpc.md`.
+
+- `make hpc-check`: are the sockets live?
+- `make hpc-snapshot [H=]`: module tree, queues and login environment into
+  `build/hpc/<host>/latest/`. The `modules` detector checks `module load`
+  lines against it.
+- `make modules-list B=<branch>`: regenerate the docs' generated module lists
+  with upstream's `utils/update_module_list.sh`.
+- `make job H=derecho|casper (F=<script> | P=<page.md> N=<k>)`: run a docs
+  job script under `SCSG0001` and fetch its output. It runs without asking
+  for one node and up to 30 minutes, and waits for the job, so run it in the
+  background. `make big-job` lifts the limit, only with Ben's OK.
+
+Nothing seen on the machines (user names, scratch paths, log contents) goes
+into a PR: HPC-Docs is public.
 
 ## Companion decks
 

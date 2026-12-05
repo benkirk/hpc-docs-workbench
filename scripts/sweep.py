@@ -34,6 +34,7 @@ from mdscan import OPEN, fence_flags, snippet_targets  # noqa: E402
 WB_ROOT = Path(__file__).resolve().parent.parent
 FACTS_PATH = WB_ROOT / "etc" / "facts.toml"
 RETIRED_PATH = WB_ROOT / "etc" / "retired.txt"
+SNAPSHOT_ROOT = WB_ROOT / "build" / "hpc"  # make hpc-snapshot
 DETECTORS = ["anchors", "removed", "inbound", "facts", "dates", "modules", "retired", "copies"]
 TODAY = dt.date.today()
 
@@ -393,8 +394,19 @@ def det_dates(c, scope, pages, hits):
 MODLINE = re.compile(r"\bmodule\s+(?:load|add|swap|switch)\s+(.+)")
 
 
+def live_modules(system):
+    """(snapshot date, {name/version}) from build/hpc/<system>/latest, or None."""
+    d = SNAPSHOT_ROOT / system / "latest"
+    f = d / "modules-spider.txt"
+    if not f.is_file():
+        return None
+    mods = {s.strip() for s in f.read_text(encoding="utf-8").splitlines() if "/" in s}
+    return (d.resolve().name, mods) if mods else None
+
+
 def det_modules(c, scope, pages, hits):
-    """module load name/ver absent from the generated module lists."""
+    """module load name/ver absent from the machine (live snapshot) or the generated module lists."""
+    live = {s: v for s in ("derecho", "casper") if (v := live_modules(s))}
     lists = {}
     for system in ("derecho", "casper"):
         p = f"docs/compute-systems/{system}/{system}-modules-list.md"
@@ -404,8 +416,8 @@ def det_modules(c, scope, pages, hits):
             if age:
                 days = (TODAY - dt.date.fromisoformat(age)).days
                 if days > 180 and not scope and len(pages) == len(c.pages):
-                    hits.add(p, 1, "modules", f"generated list last updated {age} ({days} days ago): regenerate")
-    if not lists:
+                    hits.add(p, 1, "modules", f"generated list last updated {age} ({days} days ago): regenerate with make modules-list")
+    if not lists and not live:
         return
     for page in pages:
         if page.endswith("-modules-list.md"):
@@ -422,11 +434,22 @@ def det_modules(c, scope, pages, hits):
                 name, ver = tok
                 ver = ver.rstrip(".,;")
                 spec = f"{name}/{ver}"
+                where = system or "derecho or casper"
                 pool = [lists[system]] if system in lists else list(lists.values())
-                if any(re.search(rf"(?<![\w/.-]){re.escape(spec)}(?![\w.-])", t) for t in pool):
+                in_list = any(re.search(rf"(?<![\w/.-]){re.escape(spec)}(?![\w.-])", t) for t in pool)
+                # The machine itself outranks the docs' copy of its list. A page
+                # not tied to one system needs snapshots of both.
+                snaps = [live[system]] if system in live else \
+                        list(live.values()) if system is None and len(live) == 2 else []
+                if snaps:
+                    if any(spec in mods for _, mods in snaps):
+                        continue
+                    also = "; the docs' module list still has it" if in_list else ""
+                    hits.add(page, n, "modules", f"{spec} is not on {where} (live snapshot of {snaps[0][0]}){also}")
+                    continue
+                if in_list:
                     continue
                 truncated = any(re.search(rf"^\s*{re.escape(name)}: .*\.\.\.\s*$", t, re.M) for t in pool)
-                where = system or "derecho or casper"
                 note = " (the list truncates this module's versions; check `module spider`)" if truncated else ""
                 hits.add(page, n, "modules", f"{spec} is not in the {where} module list{note}")
 
