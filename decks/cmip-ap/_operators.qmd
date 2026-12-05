@@ -1,0 +1,152 @@
+# Backup: operators {.unnumbered}
+
+## How data moves {.vcenter}
+
+:::: {.columns}
+::: {.column width="45%"}
+```{mermaid}
+flowchart TD
+    subgraph A [" "]
+        direction LR
+        D["cmip-download"] --> S["staging"]
+    end
+    subgraph B [" "]
+        direction LR
+        M["mirror"] --> C["catalogs"]
+    end
+    A --> B
+    style A fill:none,stroke:none
+    style B fill:none,stroke:none
+```
+:::
+::: {.column width="55%"}
+- `cron_ingest.sh`: every 6 h at :23, with `rsync`, a line per user with staged files; a staged file goes after more than 3 days unread
+- `cron_catalog.sh`: checks at 05:41 daily (CMIP7) and 05:47 Mondays (CMIP6, a PBS job); rebuilds when the mirror changed
+- Each `cmip-download` leaves a run record; ingest appends it to `logs/downloads-YYYY-MM.log`
+:::
+::::
+
+::: {.notes}
+Everything runs from cmipap's crontab. Ingest runs every 6 hours at 23 past, under a lock that
+works across nodes, with a 5 hour cap. It rsyncs each user's finished files from staging into
+the mirror and logs one line for each user with staged files. Any staged file left unread for
+more than 3 days is removed, copied or abandoned. The catalogs have their own cron lines: CMIP7
+checked every morning, CMIP6 on Mondays as a PBS job, because it walks 3 million files. Each
+rebuilds only when ingest copied files of its project or a purge removed some, or when it
+reaches its maximum age (7 days CMIP7, 28 days CMIP6); otherwise it logs a skip. Every
+cmip-download writes a one-line run record into the user's staging area; ingest moves it into
+the monthly downloads log, which cmip-admin reads.
+:::
+
+## `cmip-admin` {.center .fill scale="1.2"}
+
+::: {.lead}
+Any user can run it; only `catalog install` changes anything. Piped or `--plain`: plain text.
+:::
+
+| | |
+|:--|:--|
+| `cmip-admin status` | ingest, purge and catalog health; the same lines as `sbin/status.sh`, plus a downloads section |
+| `cmip-admin downloads` | the run records: who asked for what, requested against received |
+| `cmip-admin catalog build`, `install` | a front end for `sbin/build_catalog.sh`, same flags |
+
+::: {.notes}
+cmip-admin is the operators' view. On a terminal, status puts its verdict first, then ingest
+runs, the purge and catalog logs, and this month's downloads; its plain text, which ends with the
+verdict, is line for line what sbin/status.sh prints, and the smoke test checks that the two agree. downloads lists the run
+records by month or user. catalog build and install wrap the catalog script. Everything is
+read-only except catalog install.
+:::
+
+## The install {.vcenter .fill scale="1.1"}
+
+```text
+/glade/u/apps/opt/cmipap-configuration/      csgteam
+  <sha12>/        one checkout per commit
+  envs/           one conda env per lock file, shared by the builds
+  current  ->     the live build      previous ->   what rollback returns to
+  bin  -> current/bin      (the module trees link esgf* and cmip-* here)
+  sbin -> current/sbin     (cron runs here)
+  logs/           shared by every build
+```
+
+- `make update REF=<branch>`: build, smoke test, then point `current` at it
+- `make rollback`, `make prune` (refuses while a login node runs an old build), `make status`
+- The env is built from a lock file, never a fresh solve
+
+::: {.notes}
+The install is managed by a Makefile owned by csgteam. Each commit gets its own checkout,
+which links to a conda env built from the repository's lock file: one env per lock file, shared
+by every build with that lock, so a deploy never re-solves the environment. update builds the new checkout, runs the smoke test against it, and only then
+moves current; rollback swaps current and previous. prune removes old builds, but refuses
+while a process on a login node still runs from one, since a user's download keeps running
+from the build it started on. The paths cron and the module trees use never change.
+:::
+
+## Logs and warnings {.vcenter scale="1.15"}
+
+- `logs/ingest-YYYY-MM.log`: `run-start`, one `user=` line each, `run-end`
+- `logs/downloads-YYYY-MM.log`, `purge-YYYY-MM.log`, `catalog-YYYY-MM.log` (CMIP6),
+  `catalog-cmip7-YYYY-MM.log`
+- Their `key=value` lines are parsed by `status.sh`, `cmip-admin` and the smoke test
+- `rc=23` is normal (files still being written); `status` warns on any other rc, a run that
+  never ended (the 5 h cap, a dead node), and a catalog rotation that failed or never ended
+
+::: {.notes}
+Logs live in the shared logs directory, one file per kind and month. Their key=value lines are
+a contract: status.sh, cmip-admin and the smoke test parse them, so a field changes only
+together with its readers. rsync code 23 means some files were not yet readable because a
+user is still downloading them; status counts it as normal. It warns on any other code, on a
+run that never ended, which is usually the 5 hour cap on a large copy that the next run picks
+up, and on a catalog rotation that failed or never ended. It also warns on an overdue run, a
+non-empty cron.err, a stale lock, and a missing or over-age catalog.
+:::
+
+## The guards {.vcenter}
+
+:::: {.columns}
+::: {.column .card}
+### PURGE
+[list first]{.sub}
+
+- Lists by default; removes only with `--delete`, on an explicit OK
+- Files unread and unwritten for 2 years, at most 50,000 a run, every removal listed
+:::
+::: {.column .card}
+### CATALOGS
+[never a bad swap]{.sub}
+
+- The header checked; 40% fewer rows refused (10% for the cron rotation)
+- The live catalog kept as `.prev`, for a one-line undo
+- To stop a rotation: remove its cron line, then `cron_catalog.sh <project> --off`
+:::
+::::
+
+::: {.notes}
+Destructive operations list first. The mirror purge only lists unless given --delete, which
+runs only on an explicit OK; it removes files neither read nor written for two years, at most
+50,000 per run, and records every file it removed. A catalog install checks the CSV's header
+and refuses one with 40 percent fewer rows than the live one; the unattended cron rotation
+refuses 10 percent. The live file is kept as .prev, so an undo is one mv. To stop a rotation,
+remove its cron line; then cron_catalog.sh with the project and --off logs a skip, so status
+stops judging it. The purge covers CMIP6 only, never CMIP5, CMIP7 or staging.
+:::
+
+## Known gaps {.vcenter scale="1.15"}
+
+- More than half the CMIP6 files sit in an older layout (`v<version>/<variable>/`) that
+  `intake-esgf` does not see; the 2-year purge retires them as they go unread, and a re-download
+  replaces them
+- Faster ingest (a parallel copy) and an automated purge: parked for now
+
+::: {.notes}
+Two known gaps. More than half the CMIP6 catalog's files, about four in five of those
+downloaded rather than linked from NCAR, sit under an older directory layout that intake-esgf
+does not look at, so a search counts them missing. The decision is to let the two-year purge
+retire them as they go unread and let re-downloads replace them, rather than migrate. A faster, parallel ingest
+and an automated purge are recorded for later.
+:::
+
+## Thank you {.closing}
+
+[CMIP Analysis Platform documentation](https://ncar-hpc-docs.readthedocs.io/en/latest/storage-systems/cmip-analysis-platform/)

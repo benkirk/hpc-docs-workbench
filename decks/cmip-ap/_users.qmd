@@ -1,0 +1,209 @@
+# Using CMIP data on GLADE
+
+## One shared copy of CMIP {.vcenter}
+
+:::: {.columns}
+::: {.column .card}
+### THE MIRROR
+[on GLADE, readable by everyone]{.sub}
+
+[about]{.label}
+[1.3 PiB†]{.big}
+
+`/glade/campaign/collections/cmip.mirror`, in ESGF's own directory layout
+:::
+::: {.column .card role="primary"}
+### HOW IT GROWS
+[one download serves everyone]{.sub}
+
+- Ask for what is missing with `cmip-download`
+- It lands in the mirror, for all users
+- No private copies in home or scratch
+:::
+::::
+
+† Size from the weekly file-system scan of 2026-11-28.
+
+::: {.notes}
+The CMIP Analysis Platform keeps one copy of the CMIP data people at NCAR use, on GLADE,
+under /glade/campaign/collections. Anyone can read it. When the data you need is not there, you request it
+with cmip-download, and once it is ingested it is there for the next person too. That is the
+point of the platform: one shared copy instead of many private ones in home and scratch.
+The mirror uses ESGF's own directory layout, so tools that know ESGF paths find files in it.
+:::
+
+## What is there {.vcenter}
+
+:::: {.columns}
+::: {.column .card}
+### CMIP6
+[most of the mirror]{.sub}
+
+- About 3.1 million files in the GLADE CMIP6 catalog, NCAR's own CESM output included
+- `glade-cmip6.json`, checked every Monday, rebuilt when the mirror changed
+:::
+::: {.column .card role="accent"}
+### CMIP7
+[arriving now]{.sub}
+
+- Under `MIP-DRS7/CMIP7/` in the mirror
+- `glade-cmip7.json`, checked every morning, the same way
+- Small today; it grows as people download
+:::
+::::
+
+Catalogs: `cmip.mirror/catalog/intake-esm-datastore/catalogs/`. What is mirrored, by model and
+experiment: the available-datasets table on the documentation page.
+
+::: {.notes}
+Most of the mirror is CMIP6. The GLADE CMIP6 catalog lists about 3.1 million files, newest
+version of each, including NCAR's own CESM output, which is linked into the mirror rather than
+copied. CMIP7 data is being published on ESGF now; the mirror's CMIP7 tree is small and grows
+as people download CMIP7 data. The mirror also holds the older CMIP5 data. Both catalogs are
+intake-esm catalogs and refresh on their own: each is checked on a schedule, CMIP6 every Monday
+and CMIP7 every morning, and rebuilt when the mirror has changed. The page's datasets table
+shows what is mirrored.
+:::
+
+## Find data with `cmip-search` {.vcenter .fill scale="1.1"}
+
+```bash
+cmip-search --source_id MPI-ESM-1-2-HAM --experiment_id historical \
+    --table_id Amon --variable_id tas --member_id r1i1p1f1
+```
+
+```text
+Found        9 files  63.3 MiB  in 1 dataset
+On disk      0 files       0 B  in the mirror or your staging area
+To download  9 files  63.3 MiB
+
+To download them: cmip-download --source_id MPI-ESM-1-2-HAM ...
+```
+
+- Always a dry run: it searches ESGF and the mirror, and downloads nothing
+- `--project CMIP7` for CMIP7; `cmip-search --facets CMIP7` lists its terms
+- `--json` prints the report as data, for scripts
+
+::: {.notes}
+cmip-search takes the search terms as flags, one per facet, and is always a dry run. It
+tells you what ESGF has, how much of it is already on GLADE, and what a download would fetch,
+then prints the cmip-download command that would fetch it. The default project is CMIP6;
+--project CMIP7 switches to CMIP7. --facets lists a project's search terms without going
+online. --json gives the same report as data, for scripts and notebooks.
+:::
+
+## CMIP6 terms, CMIP7 terms {.center .fill scale="1.2"}
+
+| CMIP6 | CMIP7 |
+|:--|:--|
+| `--member_id` | `--variant_label` |
+| `--table_id Amon` | `--frequency mon`, `--region glb`, `--variable_branding_suffix tavg-h2m-hxy-u` |
+| `--activity_drs` | `--activity_id` |
+| `--mip_era` | none: `--project` picks it |
+
+A CMIP6 term on a CMIP7 search stops and names the CMIP7 term:
+`--member_id is a CMIP6 term; for CMIP7 use --variant_label`
+
+::: {.notes}
+CMIP7 renames some search terms. A CMIP6 table such as Amon becomes three terms: the
+frequency, the region, and the branding suffix, which says which version of a variable a
+dataset holds: here a time average at 2 meters on the model's horizontal grid, over the whole
+area. If you use a CMIP6 term on a CMIP7 search, the command stops and names the CMIP7 term
+instead of returning nothing; for a term CMIP7 has no equivalent of, such as mip_era, it says
+so.
+:::
+
+## Get data with `cmip-download` {.vcenter}
+
+:::: {.columns}
+::: {.column width="45%"}
+```{mermaid}
+flowchart TD
+    subgraph A [" "]
+        direction LR
+        D["cmip-download"] --> S["staging<br/>.tmp/$USER/"]
+    end
+    subgraph B [" "]
+        direction LR
+        M["the mirror"] --> C["catalogs"]
+    end
+    A --> B
+    style A fill:none,stroke:none
+    style B fill:none,stroke:none
+```
+:::
+::: {.column width="55%"}
+- Same search terms as `cmip-search`; it asks before it starts
+- Files already on GLADE are used in place, never fetched again
+- New files land in your staging area, usable right away
+- Ingest moves them into the mirror every 6 h, readable by everyone; the catalogs follow
+:::
+::::
+
+::: {.notes}
+cmip-download takes the same terms as cmip-search. It shows what it would fetch and asks
+before it starts; --force skips the question. Files already in the mirror are used where
+they are. New files go to your staging area under the mirror. Every 6 hours an ingest job
+moves finished files into the mirror, at the same path ESGF uses, readable by everyone. The
+catalogs list them after their next rebuild. You can use the files in your staging area right
+away; everyone else sees them after the ingest.
+:::
+
+## Long downloads {.center .fill scale="1.2"}
+
+| | |
+|:--|:--|
+| `cmip-download --background ...` | asks first, then keeps going after you log out; prints its log and how to stop it |
+| Ctrl-Z, then `bg` | sends a download that is already running to the background, the same way |
+| `cmip-download --status` | your recent downloads and their state, and what your staging area holds |
+| `cmip-download --resume` | picks up the newest download that did not finish; only the missing files download |
+
+::: {.notes}
+Large downloads take hours. --background asks its question, then runs the download in its
+own session, so closing your ssh connection does not stop it. If you started one in the
+foreground, Ctrl-Z and then bg does the same. --status lists your recent downloads: running,
+paused, interrupted, stopped, partial or complete, and what is waiting in your staging area for the next ingest.
+If a download died, from a node reboot for example, --resume runs its search again and fetches
+only the files still missing.
+:::
+
+## In Python {scale="0.9"}
+
+:::: {.columns}
+::: {.column}
+- **The catalogs** with `intake-esm`: search what is on disk, open it with `xarray`
+- **`intake-esgf`** pointed at the mirror first: ESGF's search, GLADE's files
+  - pass `project="CMIP6"`: `intake-esgf` now defaults to CMIP7
+  - after a `cmip-search` or `cmip-download` run, your `intake-esgf` settings point at the mirror
+- **Three notebooks**, kernel NPL 2026b: a quick start, `intake-esgf` with the mirror first,
+  and a first look at CMIP7
+:::
+::: {.column}
+![Global means from four models, opened from the mirror](images/global-mean-tas.png)
+:::
+::::
+
+† Notebooks on GLADE: `/glade/u/apps/opt/cmipap-configuration/current/docs/notebooks/`
+
+::: {.notes}
+In Python there are two routes. The GLADE catalogs are intake-esm catalogs: you search what
+is already on disk and open it with xarray. intake-esgf searches ESGF itself; pointed at the
+mirror, it reads the files GLADE has and downloads only the rest. Since intake-esgf 2026.9.4
+its default project is CMIP7, so CMIP6 searches must say project CMIP6. The cmip commands
+save the mirror and your staging area in your intake-esgf settings, so your own sessions find
+the mirror afterwards. Three notebooks walk through this on the NPL 2026b kernel; copy them
+from the path at the foot of the slide. The plot is from the intake-esgf notebook: four
+models' global-mean temperature, read from the mirror, nothing downloaded.
+:::
+
+## More {.vcenter scale="1.15"}
+
+- The documentation page: [CMIP Analysis Platform](https://ncar-hpc-docs.readthedocs.io/en/latest/storage-systems/cmip-analysis-platform/)
+- Help: [NCAR Research Computing help desk](https://rchelp.ucar.edu/)
+- `esgfsearch` and `esgfdownload` still work, for CMIP6
+
+::: {.notes}
+The documentation page has the details, the datasets table, and the notebooks. Questions go
+to the help desk. The older commands esgfsearch and esgfdownload still work as before, for
+CMIP6 only; new work should use cmip-search and cmip-download.
+:::

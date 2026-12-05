@@ -1,0 +1,14 @@
+---
+title: "CMIP data on GLADE"
+subtitle: "Companion slides for the NCAR HPC documentation: the CMIP Analysis Platform"
+author: "NSF NCAR Computational and Information Systems Lab"
+date: last-modified
+format:
+  engine-revealjs:
+    embed-resources: true   # one self-contained .html to embed in the docs
+    chalkboard: false       # the whiteboard cannot be embedded
+---
+
+{{< include _users.qmd >}}
+
+{{< include _operators.qmd >}}
