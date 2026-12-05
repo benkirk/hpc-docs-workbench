@@ -44,7 +44,10 @@ while IFS= read -r f; do changed+=("$f"); done < <(cd "$d" && {
 
 step "codespell, upstream dictionary and ignore list, on ${#changed[@]} changed file(s)"
 if [ "${#changed[@]}" -gt 0 ]; then
-    (cd "$d" && in_env codespell --ignore-words=.github/workflows/codespell.txt --skip=LICENSE* "${changed[@]}") \
+    # *-slides.html: decks embedded by deck-embed.sh (minified JS and base64, not
+    # prose). Upstream's spellcheck.yml and .pre-commit-config.yaml skip it too.
+    (cd "$d" && in_env codespell --ignore-words=.github/workflows/codespell.txt \
+        --skip='LICENSE*,*-slides.html' "${changed[@]}") \
         && echo ok || failed+=(codespell)
 else echo "nothing changed"; fi
 
