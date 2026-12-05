@@ -1,0 +1,12 @@
+cmip-search
+cmip-download
+cmip-admin
+intake-esm
+intake-esgf
+xarray
+rsync
+esgfsearch
+esgfdownload
+status.sh
+cron_ingest.sh
+cron_catalog.sh
