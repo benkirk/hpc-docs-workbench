@@ -134,6 +134,7 @@ flowchart TD
 :::
 ::: {.column width="55%"}
 - Same search terms as `cmip-search`; it asks before it starts
+- Size limit: 10 TiB when it asks, 200 GiB with `--force`; `--max-size` sets another
 - Files already on GLADE are used in place, never fetched again
 - New files land in your staging area, usable right away
 - Ingest moves them into the mirror every 6 h, readable by everyone; the catalogs follow
@@ -142,7 +143,8 @@ flowchart TD
 
 ::: {.notes}
 cmip-download takes the same terms as cmip-search. It shows what it would fetch and asks
-before it starts; --force skips the question. Files already in the mirror are used where
+before it starts; --force skips the question. It refuses more than 10 TiB, or 200 GiB when
+nobody is asked, unless --max-size says otherwise. Files already in the mirror are used where
 they are. New files go to your staging area under the mirror. Every 6 hours an ingest job
 moves finished files into the mirror, at the same path ESGF uses, readable by everyone. The
 catalogs list them after their next rebuild. You can use the files in your staging area right
@@ -175,6 +177,8 @@ only the files still missing.
 - **`intake-esgf`** pointed at the mirror first: ESGF's search, GLADE's files
   - pass `project="CMIP6"`: `intake-esgf` now defaults to CMIP7
   - after a `cmip-search` or `cmip-download` run, your `intake-esgf` settings point at the mirror
+- **`cmipap.client`**: `cmip-search` and `cmip-download` from a notebook, and the mirror first
+  for `intake-esgf`
 - **Three notebooks**, kernel NPL 2026b: a quick start, `intake-esgf` with the mirror first,
   and a first look at CMIP7
 :::
@@ -191,7 +195,10 @@ is already on disk and open it with xarray. intake-esgf searches ESGF itself; po
 mirror, it reads the files GLADE has and downloads only the rest. Since intake-esgf 2026.9.4
 its default project is CMIP7, so CMIP6 searches must say project CMIP6. The cmip commands
 save the mirror and your staging area in your intake-esgf settings, so your own sessions find
-the mirror afterwards. Three notebooks walk through this on the NPL 2026b kernel; copy them
+the mirror afterwards. From a notebook, the cmipap client module, loaded from the install,
+runs cmip-search and cmip-download and returns their report, with a 200 GiB limit on
+downloads, and points intake-esgf at the mirror and your staging area for one block of code.
+Three notebooks walk through this on the NPL 2026b kernel; copy them
 from the path at the foot of the slide. The plot is from the intake-esgf notebook: four
 models' global-mean temperature, read from the mirror, nothing downloaded.
 :::

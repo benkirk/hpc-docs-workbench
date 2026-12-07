@@ -134,17 +134,10 @@ stops judging it. The purge covers CMIP6 only, never CMIP5, CMIP7 or staging.
 
 ## Known gaps {.vcenter scale="1.15"}
 
-- More than half the CMIP6 files sit in an older layout (`v<version>/<variable>/`) that
-  `intake-esgf` does not see; the 2-year purge retires them as they go unread, and a re-download
-  replaces them
 - Faster ingest (a parallel copy) and an automated purge: parked for now
 
 ::: {.notes}
-Two known gaps. More than half the CMIP6 catalog's files, about four in five of those
-downloaded rather than linked from NCAR, sit under an older directory layout that intake-esgf
-does not look at, so a search counts them missing. The decision is to let the two-year purge
-retire them as they go unread and let re-downloads replace them, rather than migrate. A faster, parallel ingest
-and an automated purge are recorded for later.
+A faster, parallel ingest and an automated purge are recorded for later.
 :::
 
 ## Thank you {.closing}
