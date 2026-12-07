@@ -19,6 +19,7 @@
 - Ask for what is missing with `cmip-download`
 - It lands in the mirror, for all users
 - No private copies in home or scratch
+- No per-user limit; kept below 2 PiB in all
 :::
 ::::
 
@@ -30,6 +31,10 @@ under /glade/campaign/collections. Anyone can read it. When the data you need is
 with cmip-download, and once it is ingested it is there for the next person too. That is the
 point of the platform: one shared copy instead of many private ones in home and scratch.
 The mirror uses ESGF's own directory layout, so tools that know ESGF paths find files in it.
+There is no per-user limit on what you add. CISL keeps the mirror below 2 PiB; when space is
+needed, the files unused for the longest time are removed first. A removed file still published
+on ESGF can be downloaded again with cmip-download. No retention period is set yet, but files
+stay longer than in scratch.
 :::
 
 ## What is there {.vcenter}
@@ -148,7 +153,8 @@ nobody is asked, unless --max-size says otherwise. Files already in the mirror a
 they are. New files go to your staging area under the mirror. Every 6 hours an ingest job
 moves finished files into the mirror, at the same path ESGF uses, readable by everyone. The
 catalogs list them after their next rebuild. You can use the files in your staging area right
-away; everyone else sees them after the ingest.
+away; everyone else sees them after the ingest. Staged files are removed after 3 days unread;
+the copy in the mirror is kept.
 :::
 
 ## Long downloads {.center .fill scale="1.2"}
